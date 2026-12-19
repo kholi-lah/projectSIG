@@ -1,0 +1,87 @@
+{% extends 'dashboard_analisis/base.html' %}
+{% load static %}
+
+{% block title %}Pariwisata Pesisir Bali{% endblock %}
+{% block judul %}Pesisir Bali{% endblock %}
+{% block deskripsi %}Pantai, penginapan, dan titik transportasi di Bali. Pilih kabupaten/kota untuk mempersempit tampilan.{% endblock %}
+{% block aksi %}
+<a class="tombol" href="/petabali/">Peta penuh</a>
+<a class="tombol" href="/admin/petaindonesia/pantai/">Kelola pantai</a>
+<a class="tombol" href="/admin/petaindonesia/akomodasi/">Kelola akomodasi</a>
+<a class="tombol" href="/admin/petaindonesia/transportasi/">Kelola transportasi</a>
+{% endblock %}
+
+{% block content %}
+<div id="app" data-api-url="{% url 'dashboard_analisis:api_bali' %}">
+
+    <div class="peta-wrap">
+        <div id="map" class="peta"></div>
+        <aside class="dock" aria-label="Filter Bali">
+            <h2 class="font-display text-base font-bold">Filter</h2>
+            <label for="regencyFilter" class="lbl">Kabupaten/kota</label>
+            <select id="regencyFilter" class="field" data-filter>
+                <option value="">Seluruh Bali</option>
+                {% for k in kabkota_list %}<option value="{{ k.id }}">{{ k.name }}</option>{% endfor %}
+            </select>
+            <button type="button" id="resetFilter" class="tombol mt-4 w-full justify-center">Atur ulang</button>
+        </aside>
+    </div>
+
+    <section aria-label="Ringkasan" class="border-y border-rule bg-white">
+        <dl class="mx-auto grid max-w-[1400px] grid-cols-2 divide-rule md:grid-cols-4 md:divide-x">
+            <div class="kpi"><dt>Pantai</dt><dd id="kpiPantai" class="text-accent">0</dd></div>
+            <div class="kpi"><dt>Akomodasi</dt><dd id="kpiAkomodasi">0</dd></div>
+            <div class="kpi"><dt>Transportasi</dt><dd id="kpiTransportasi">0</dd></div>
+            <div class="kpi"><dt>Rata-rata harga per malam</dt><dd id="kpiHarga" class="!text-3xl md:!text-4xl">Rp 0</dd></div>
+        </dl>
+    </section>
+
+    <section class="mx-auto grid max-w-[1400px] gap-x-12 gap-y-10 px-5 py-10 md:px-8 lg:grid-cols-12">
+        <div class="blok lg:col-span-5">
+            <h2 class="blok-judul">Pantai per kategori</h2>
+            <div class="grafik" style="height:290px"><canvas id="chartPantai"></canvas></div>
+        </div>
+        <div class="blok lg:col-span-4">
+            <h2 class="blok-judul">Akomodasi per jenis</h2>
+            <div class="grafik" style="height:290px"><canvas id="chartAkomodasi"></canvas></div>
+        </div>
+        <div class="blok lg:col-span-3">
+            <h2 class="blok-judul">Transportasi per jenis</h2>
+            <div class="grafik" style="height:290px"><canvas id="chartTransportasi"></canvas></div>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-[1400px] px-5 pb-10 md:px-8">
+        <div class="blok">
+            <div role="tablist" aria-label="Tabel data" class="flex gap-1 overflow-x-auto">
+                <button role="tab" class="tab-btn is-active" data-tab="pantai" aria-selected="true">Pantai</button>
+                <button role="tab" class="tab-btn" data-tab="akomodasi" aria-selected="false">Akomodasi</button>
+                <button role="tab" class="tab-btn" data-tab="transportasi" aria-selected="false">Transportasi</button>
+            </div>
+
+            <div class="tabel-wrap mt-4" data-panel="pantai">
+                <table class="tabel">
+                    <thead><tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Kab/kota</th><th>Tiket</th><th>Fasilitas</th><th>Transportasi terdekat</th></tr></thead>
+                    <tbody id="tblPantai"></tbody>
+                </table>
+            </div>
+            <div class="tabel-wrap mt-4" data-panel="akomodasi" hidden>
+                <table class="tabel">
+                    <thead><tr><th>ID</th><th>Nama</th><th>Jenis</th><th>Bintang</th><th>Kab/kota</th><th>Harga per malam</th><th>Pantai terdekat</th><th>Jarak (m)</th></tr></thead>
+                    <tbody id="tblAkomodasi"></tbody>
+                </table>
+            </div>
+            <div class="tabel-wrap mt-4" data-panel="transportasi" hidden>
+                <table class="tabel">
+                    <thead><tr><th>ID</th><th>Nama</th><th>Jenis</th><th>Kab/kota</th><th>Operator</th></tr></thead>
+                    <tbody id="tblTransportasi"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'dashboard_analisis/js/bali.js' %}"></script>
+{% endblock %}

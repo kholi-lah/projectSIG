@@ -1,0 +1,100 @@
+{% extends 'dashboard_analisis/base.html' %}
+{% load static %}
+
+{% block title %}UMKM Coffee Shop{% endblock %}
+{% block judul %}UMKM Coffee Shop{% endblock %}
+{% block deskripsi %}Sebaran coffee shop beserta rating, review, harga, dan kelompok hasil klasterisasi.{% endblock %}
+{% block aksi %}
+<a class="tombol" href="/admin/petaindonesia/umkm/">Kelola UMKM</a>
+<a class="tombol" href="/admin/petaindonesia/kategoriumkm/">Kelola kategori</a>
+{% endblock %}
+
+{% block content %}
+<div id="app"
+     data-api-url="{% url 'dashboard_analisis:api_umkm' %}"
+     data-kabkota-url="{% url 'dashboard_analisis:api_kabkota' %}">
+
+    <div class="peta-wrap">
+        <div id="map" class="peta"></div>
+        <aside class="dock" aria-label="Filter UMKM">
+            <h2 class="font-display text-base font-bold">Filter</h2>
+            <label for="provinceFilter" class="lbl">Provinsi</label>
+            <select id="provinceFilter" class="field" data-filter>
+                <option value="">Semua provinsi</option>
+                {% for p in provinces %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+            </select>
+            <label for="regencyFilter" class="lbl">Kabupaten/kota</label>
+            <select id="regencyFilter" class="field" data-filter disabled>
+                <option value="">Semua kabupaten/kota</option>
+            </select>
+            <label for="kategoriFilter" class="lbl">Kategori</label>
+            <select id="kategoriFilter" class="field" data-filter>
+                <option value="">Semua kategori</option>
+                {% for k in kategori_list %}<option value="{{ k.id }}">{{ k.nama }}</option>{% endfor %}
+            </select>
+            <label for="klasterFilter" class="lbl">Klaster</label>
+            <select id="klasterFilter" class="field" data-filter>
+                <option value="">Semua klaster</option>
+                {% for k in klaster_list %}<option value="{{ k.klaster }}">{{ k.klaster }}. {{ k.label_klaster }}</option>{% endfor %}
+            </select>
+            <button type="button" id="resetFilter" class="tombol mt-4 w-full justify-center">Atur ulang</button>
+        </aside>
+        <div id="legendaKlaster" class="legenda-klaster" hidden></div>
+    </div>
+
+    <section aria-label="Ringkasan" class="border-y border-rule bg-white">
+        <dl class="mx-auto grid max-w-[1400px] grid-cols-2 divide-rule md:grid-cols-4 md:divide-x">
+            <div class="kpi"><dt>UMKM</dt><dd id="kpiTotal" class="text-accent">0</dd></div>
+            <div class="kpi"><dt>Rata-rata rating</dt><dd id="kpiRating">0</dd></div>
+            <div class="kpi"><dt>Total review</dt><dd id="kpiReview">0</dd></div>
+            <div class="kpi"><dt>Bisa order online</dt><dd id="kpiOnline">0</dd></div>
+        </dl>
+    </section>
+
+    <section class="mx-auto grid max-w-[1400px] gap-x-12 gap-y-10 px-5 py-10 md:px-8 lg:grid-cols-12">
+        <div class="blok lg:col-span-7">
+            <h2 class="blok-judul">Kecamatan dengan UMKM terbanyak</h2>
+            <div class="grafik" style="height:320px"><canvas id="chartKecamatan"></canvas></div>
+        </div>
+        <div class="blok lg:col-span-5">
+            <h2 class="blok-judul">UMKM per klaster</h2>
+            <div class="grafik" style="height:320px"><canvas id="chartKlaster"></canvas></div>
+        </div>
+        <div class="blok lg:col-span-7">
+            <h2 class="blok-judul">Afiliasi franchise</h2>
+            <div class="grafik" style="height:320px"><canvas id="chartFranchise"></canvas></div>
+        </div>
+        <div class="blok lg:col-span-5">
+            <h2 class="blok-judul">UMKM per kategori</h2>
+            <div class="grafik" style="height:320px"><canvas id="chartKategori"></canvas></div>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-[1400px] px-5 pb-10 md:px-8">
+        <div class="blok">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 class="blok-judul !mb-0">Data UMKM</h2>
+                    <p class="mt-1 text-sm text-muted">Diurutkan dari rating tertinggi, maksimal 500 baris.</p>
+                </div>
+                <label class="sr-only" for="tableSearch">Cari UMKM</label>
+                <input type="search" id="tableSearch" class="field !mt-0 !w-64" placeholder="Cari nama atau klaster">
+            </div>
+            <div class="tabel-wrap mt-4">
+                <table class="tabel">
+                    <thead><tr>
+                        <th>ID</th><th>Nama</th><th>Kategori</th><th>Kecamatan</th>
+                        <th>Kab/kota</th><th>Rating</th><th>Review</th>
+                        <th>Franchise</th><th>Online</th><th>Klaster</th>
+                    </tr></thead>
+                    <tbody id="umkmTable"><tr><td colspan="10">Memuat data...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'dashboard_analisis/js/umkm.js' %}"></script>
+{% endblock %}

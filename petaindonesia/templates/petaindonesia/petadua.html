@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Jabodetabek</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        h2 {
+            text-align: center;
+            padding: 10px;
+        }
+
+        #map {
+            height: 600px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Peta Wilayah Jabodetabek</h2>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Menampilkan peta dengan titik tengah Jabodetabek
+        var map = L.map('map').setView([-6.35, 106.85], 9);
+
+        // Menambahkan OpenStreetMap
+        L.tileLayer(
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                attribution: '&copy; OpenStreetMap contributors'
+            }
+        ).addTo(map);
+
+        // Marker Jakarta
+        L.marker([-6.2088, 106.8456])
+            .addTo(map)
+            .bindPopup('Jakarta');
+
+        // Marker Bogor
+        L.marker([-6.5971, 106.8060])
+            .addTo(map)
+            .bindPopup('Bogor');
+
+        // Marker Depok
+        L.marker([-6.4025, 106.7942])
+            .addTo(map)
+            .bindPopup('Depok');
+
+        // Marker Tangerang
+        L.marker([-6.1783, 106.6319])
+            .addTo(map)
+            .bindPopup('Tangerang');
+
+        // Marker Bekasi
+        L.marker([-6.2383, 106.9756])
+            .addTo(map)
+            .bindPopup('Bekasi');
+    </script>
+
+</body>
+</html>

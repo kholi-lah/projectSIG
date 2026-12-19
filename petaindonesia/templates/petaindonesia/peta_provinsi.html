@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Peta Provinsi Indonesia</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; }
+    header { background: #0d4a6b; color: #fff; padding: 10px 16px; }
+    header h2 { margin: 0; font-size: 18px; }
+    header small { opacity: .8; }
+    #wrap { display: flex; height: calc(100vh - 62px); }
+    #sidebar { width: 260px; overflow-y: auto; border-right: 1px solid #ccc; }
+    #sidebar input { width: calc(100% - 16px); margin: 8px; padding: 6px; box-sizing: border-box; }
+    #list div { padding: 6px 10px; cursor: pointer; border-bottom: 1px solid #eee; font-size: 13px; }
+    #list div:hover { background: #e8f2f8; }
+    #list b { background: #0d4a6b; color: #fff; padding: 1px 5px; border-radius: 3px; margin-right: 6px; }
+    #map { flex: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Peta Provinsi Indonesia</h2>
+    <small id="info">Memuat data...</small>
+  </header>
+  <div id="wrap">
+    <div id="sidebar">
+      <input type="text" id="cari" placeholder="Cari provinsi...">
+      <div id="list"></div>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <script>
+    const map = L.map('map').setView([-2.5, 118], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let semuaData = [];
+    const markers = {};
+
+    fetch('/static/json/provinces.json')
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(data => {
+        semuaData = data;
+        document.getElementById('info').textContent =
+          data.length + ' provinsi dimuat dari provinces.json';
+
+        data.forEach(p => {
+          const m = L.marker([p.latitude, p.longitude]).addTo(map);
+          m.bindPopup(
+            '<b>' + p.name + '</b><br>Kode Wilayah: ' + p.id +
+            '<br>Lat: ' + p.latitude + ', Lon: ' + p.longitude
+          );
+          markers[p.id] = m;
+        });
+        tampilkanList(data);
+      })
+      .catch(err => {
+        document.getElementById('info').textContent = 'Gagal memuat data: ' + err.message;
+        console.error(err);
+      });
+
+    function tampilkanList(data) {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      data.forEach(p => {
+        const div = document.createElement('div');
+        div.innerHTML = '<b>' + p.id + '</b>' + p.name;
+        div.onclick = () => {
+          map.setView([p.latitude, p.longitude], 8);
+          markers[p.id].openPopup();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('cari').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      tampilkanList(semuaData.filter(p => p.name.toLowerCase().includes(q)));
+    });
+  </script>
+</body>
+</html>

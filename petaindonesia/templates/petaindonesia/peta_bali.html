@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGIS Pariwisata Pesisir Bali</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; }
+        h2 { text-align: center; padding: 10px; margin: 0; }
+        #map { height: calc(100vh - 60px); width: 100%; }
+        .legenda {
+            background: #fff; padding: 8px 12px; line-height: 22px;
+            border-radius: 6px; box-shadow: 0 0 6px rgba(0,0,0,.3);
+        }
+        .dot {
+            display: inline-block; width: 12px; height: 12px;
+            border-radius: 50%; margin-right: 6px; border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>WebGIS Pariwisata Pesisir Bali</h2>
+    <div id="map"></div>
+
+    {{ pantai|json_script:"data-pantai" }}
+    {{ akomodasi|json_script:"data-akomodasi" }}
+    {{ transportasi|json_script:"data-transportasi" }}
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const dataPantai = JSON.parse(document.getElementById('data-pantai').textContent);
+        const dataAkomodasi = JSON.parse(document.getElementById('data-akomodasi').textContent);
+        const dataTransportasi = JSON.parse(document.getElementById('data-transportasi').textContent);
+
+        const map = L.map('map').setView([-8.4095, 115.1889], 10);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        function titik(warna) {
+            return {radius: 8, color: '#333', weight: 1, fillColor: warna, fillOpacity: 0.9};
+        }
+        function rupiah(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+                {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        const layerPantai = L.layerGroup();
+        dataPantai.forEach(p => {
+            L.circleMarker([p.lat, p.lng], titik('#1e88e5'))
+                .bindPopup(
+                    '<b>' + esc(p.nama) + '</b><br>' +
+                    'Kategori: ' + esc(p.kategori) + '<br>' +
+                    'Kab/Kota: ' + esc(p.kabkota) + '<br>' +
+                    'Tiket: ' + (p.tiket ? rupiah(p.tiket) : 'Gratis') + '<br>' +
+                    'Fasilitas: ' + esc(p.fasilitas || '-'))
+                .addTo(layerPantai);
+        });
+
+        const layerAkomodasi = L.layerGroup();
+        dataAkomodasi.forEach(a => {
+            L.circleMarker([a.lat, a.lng], titik('#fb8c00'))
+                .bindPopup(
+                    '<b>' + esc(a.nama) + '</b><br>' +
+                    'Jenis: ' + esc(a.jenis) + (a.bintang ? ' (' + a.bintang + ' bintang)' : '') + '<br>' +
+                    'Kab/Kota: ' + esc(a.kabkota) + '<br>' +
+                    'Harga/malam: ' + rupiah(a.harga) + '<br>' +
+                    'Pantai terdekat: ' + esc(a.pantai) +
+                    (a.jarak != null ? ' (' + a.jarak + ' m)' : ''))
+                .addTo(layerAkomodasi);
+        });
+
+        const layerTransportasi = L.layerGroup();
+        dataTransportasi.forEach(t => {
+            L.circleMarker([t.lat, t.lng], titik('#43a047'))
+                .bindPopup(
+                    '<b>' + esc(t.nama) + '</b><br>' +
+                    'Jenis: ' + esc(t.jenis) + '<br>' +
+                    'Kab/Kota: ' + esc(t.kabkota) + '<br>' +
+                    'Operator: ' + esc(t.operator || '-'))
+                .addTo(layerTransportasi);
+        });
+
+        layerPantai.addTo(map);
+        layerAkomodasi.addTo(map);
+        layerTransportasi.addTo(map);
+
+        L.control.layers(null, {
+            'Pantai': layerPantai,
+            'Akomodasi': layerAkomodasi,
+            'Transportasi': layerTransportasi
+        }, {collapsed: false}).addTo(map);
+
+        const legenda = L.control({position: 'bottomright'});
+        legenda.onAdd = function () {
+            const div = L.DomUtil.create('div', 'legenda');
+            div.innerHTML =
+                '<b>Legenda</b><br>' +
+                '<span class="dot" style="background:#1e88e5"></span>Pantai (' + dataPantai.length + ')<br>' +
+                '<span class="dot" style="background:#fb8c00"></span>Akomodasi (' + dataAkomodasi.length + ')<br>' +
+                '<span class="dot" style="background:#43a047"></span>Transportasi (' + dataTransportasi.length + ')';
+            return div;
+        };
+        legenda.addTo(map);
+        const semua = [].concat(dataPantai, dataAkomodasi, dataTransportasi)
+            .map(d => [d.lat, d.lng]);
+        if (semua.length) { map.fitBounds(semua, {padding: [40, 40]}); }
+    </script>
+
+</body>
+</html>

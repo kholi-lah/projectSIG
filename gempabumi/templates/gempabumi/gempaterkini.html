@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gempa Terkini BMKG</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-bottom: 5px;
+        }
+
+        .info {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .gempa {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 5px solid #e74c3c;
+        }
+
+        .magnitude {
+            font-size: 25px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .wilayah {
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 9px 15px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>15 Gempa Terkini (M 5.0+)</h2>
+
+    <p class="info">
+        15 gempa M 5.0+ terakhir |
+        Diperbarui {{ waktu_update|date:"H:i:s" }} WIB
+    </p>
+
+    <button onclick="location.reload()">Muat Ulang</button>
+
+    {% if error %}
+        <p>Gagal mengambil data BMKG: {{ error }}</p>
+    {% else %}
+
+        <div id="map"></div>
+
+        <h3>Daftar Gempa Terbaru</h3>
+
+        {% for g in gempa %}
+        <div class="gempa">
+            <div class="magnitude">{{ g.Magnitude }}</div>
+
+            <div class="wilayah">{{ g.Wilayah }}</div>
+
+            <p>
+                {{ g.Tanggal }} - {{ g.Jam }}
+                <br>
+                Kedalaman: {{ g.Kedalaman }}
+                <br>
+                Koordinat: {{ g.Coordinates }}
+                <br>
+                Potensi: {{ g.Potensi }}
+            </p>
+        </div>
+        {% empty %}
+            <p>Tidak ada data gempa yang tersedia.</p>
+        {% endfor %}
+
+        {{ gempa|json_script:"gempa-data" }}
+
+    {% endif %}
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+{% if not error %}
+<script>
+    // Mengambil data gempa dari Django
+    const dataGempa = JSON.parse(
+        document.getElementById('gempa-data').textContent
+    );
+
+    // Membuat peta Indonesia
+    var map = L.map('map').setView([-2.5, 118], 5);
+
+    // Menambahkan layer OpenStreetMap
+    L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    // Mengamankan teks untuk popup
+    function escapeHTML(text) {
+        return String(text).replace(/[&<>"']/g, function(char) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[char];
+        });
+    }
+
+    // Menambahkan 15 marker gempa
+    dataGempa.forEach(function(g) {
+        var popup = `
+            <b>Magnitudo: ${escapeHTML(g.Magnitude)}</b><br>
+            Wilayah: ${escapeHTML(g.Wilayah)}<br>
+            Tanggal: ${escapeHTML(g.Tanggal)}<br>
+            Jam: ${escapeHTML(g.Jam)}<br>
+            Kedalaman: ${escapeHTML(g.Kedalaman)}<br>
+            Potensi: ${escapeHTML(g.Potensi)}
+        `;
+
+        L.marker([g.latitude, g.longitude])
+            .addTo(map)
+            .bindPopup(popup);
+    });
+</script>
+{% endif %}
+
+</body>
+</html>
