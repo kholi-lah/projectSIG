@@ -42,6 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Tombol Ubah/Hapus di popup (disediakan oleh bali_crud.js bila staf login).
+    const aksi = (jenis, id) => window.aksiBali ? window.aksiBali(jenis, id) : '';
+
     function tambah(lapisan, daftar, warna, isiPopup, semua) {
         lapisan.clearLayers();
         daftar.forEach(d => {
@@ -67,14 +70,17 @@ document.addEventListener('DOMContentLoaded', () => {
         tambah(lPantai, data.pantai, WARNA.pantai, p =>
             '<b>' + escapeHtml(p.nama) + '</b><br>Kategori: ' + escapeHtml(p.kategori) +
             '<br>Kab/kota: ' + escapeHtml(p.kabkota) +
-            '<br>Tiket: ' + (p.tiket ? rupiah(p.tiket) : 'Gratis'), semua);
+            '<br>Tiket: ' + (p.tiket ? rupiah(p.tiket) : 'Gratis') +
+            aksi('pantai', p.id), semua);
         tambah(lAkomodasi, data.akomodasi, WARNA.akomodasi, a =>
             '<b>' + escapeHtml(a.nama) + '</b><br>Jenis: ' + escapeHtml(a.jenis) +
             '<br>Harga per malam: ' + rupiah(a.harga) +
-            '<br>Pantai terdekat: ' + escapeHtml(a.pantai), semua);
+            '<br>Pantai terdekat: ' + escapeHtml(a.pantai) +
+            aksi('akomodasi', a.id), semua);
         tambah(lTransportasi, data.transportasi, WARNA.transportasi, t =>
             '<b>' + escapeHtml(t.nama) + '</b><br>Jenis: ' + escapeHtml(t.jenis) +
-            '<br>Operator: ' + escapeHtml(t.operator || '-'), semua);
+            '<br>Operator: ' + escapeHtml(t.operator || '-') +
+            aksi('transportasi', t.id), semua);
         pasKeTitik(peta, semua, PUSAT_BALI, 10);
 
         isiTabel('tblPantai', data.pantai,
@@ -85,7 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
             {harga: v => rupiah(v)});
         isiTabel('tblTransportasi', data.transportasi,
             ['id', 'nama', 'jenis', 'kabkota', 'operator']);
+        if (window.setelahMuatBali) window.setelahMuatBali(data);
     }
 
+    window.BALI = {peta: peta, muat: muat};
     muat();
 });

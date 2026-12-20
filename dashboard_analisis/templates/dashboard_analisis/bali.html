@@ -6,16 +6,27 @@
 {% block deskripsi %}Pantai, penginapan, dan titik transportasi di Bali. Pilih kabupaten/kota untuk mempersempit tampilan.{% endblock %}
 {% block aksi %}
 <a class="tombol" href="/petabali/">Peta penuh</a>
-<a class="tombol" href="/admin/petaindonesia/pantai/">Kelola pantai</a>
-<a class="tombol" href="/admin/petaindonesia/akomodasi/">Kelola akomodasi</a>
-<a class="tombol" href="/admin/petaindonesia/transportasi/">Kelola transportasi</a>
+{% if bisa_ubah %}
+<button type="button" class="tombol tombol-utama" data-tambah="pantai">Tambah pantai</button>
+<button type="button" class="tombol tombol-utama" data-tambah="akomodasi">Tambah akomodasi</button>
+<button type="button" class="tombol tombol-utama" data-tambah="transportasi">Tambah transportasi</button>
+{% else %}
+<a class="tombol" href="/admin/login/?next={% url 'dashboard_analisis:bali' %}">Masuk untuk mengubah data</a>
+{% endif %}
 {% endblock %}
 
 {% block content %}
-<div id="app" data-api-url="{% url 'dashboard_analisis:api_bali' %}">
+<div id="app" data-api-url="{% url 'dashboard_analisis:api_bali' %}"
+     data-opsi-url="{% url 'dashboard_analisis:api_bali_opsi' %}"
+     data-simpan-url="{% url 'dashboard_analisis:api_bali_simpan' 'ENTITAS' %}"
+     data-detail-url="{% url 'dashboard_analisis:api_bali_detail' 'ENTITAS' 0 %}"
+     data-hapus-url="{% url 'dashboard_analisis:api_bali_hapus' 'ENTITAS' 0 %}"
+     data-bisa-ubah="{{ bisa_ubah|yesno:'1,0' }}">
+    {% csrf_token %}
 
     <div class="peta-wrap">
         <div id="map" class="peta"></div>
+        <div id="bannerPilih" class="banner-pilih" hidden>Klik lokasi di peta untuk mengisi koordinat <button type="button" id="batalPilih">Batal</button></div>
         <aside class="dock" aria-label="Filter Bali">
             <h2 class="font-display text-base font-bold">Filter</h2>
             <label for="regencyFilter" class="lbl">Kabupaten/kota</label>
@@ -61,27 +72,51 @@
 
             <div class="tabel-wrap mt-4" data-panel="pantai">
                 <table class="tabel">
-                    <thead><tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Kab/kota</th><th>Tiket</th><th>Fasilitas</th><th>Transportasi terdekat</th></tr></thead>
+                    <thead><tr><th>ID</th><th>Nama</th><th>Kategori</th><th>Kab/kota</th><th>Tiket</th><th>Fasilitas</th><th>Transportasi terdekat</th><th>Aksi</th></tr></thead>
                     <tbody id="tblPantai"></tbody>
                 </table>
             </div>
             <div class="tabel-wrap mt-4" data-panel="akomodasi" hidden>
                 <table class="tabel">
-                    <thead><tr><th>ID</th><th>Nama</th><th>Jenis</th><th>Bintang</th><th>Kab/kota</th><th>Harga per malam</th><th>Pantai terdekat</th><th>Jarak (m)</th></tr></thead>
+                    <thead><tr><th>ID</th><th>Nama</th><th>Jenis</th><th>Bintang</th><th>Kab/kota</th><th>Harga per malam</th><th>Pantai terdekat</th><th>Jarak (m)</th><th>Aksi</th></tr></thead>
                     <tbody id="tblAkomodasi"></tbody>
                 </table>
             </div>
             <div class="tabel-wrap mt-4" data-panel="transportasi" hidden>
                 <table class="tabel">
-                    <thead><tr><th>ID</th><th>Nama</th><th>Jenis</th><th>Kab/kota</th><th>Operator</th></tr></thead>
+                    <thead><tr><th>ID</th><th>Nama</th><th>Jenis</th><th>Kab/kota</th><th>Operator</th><th>Aksi</th></tr></thead>
                     <tbody id="tblTransportasi"></tbody>
                 </table>
             </div>
         </div>
     </section>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="dlgForm" class="dlg" aria-labelledby="dlgJudul">
+        <form id="formBali" novalidate>
+            <div class="flex items-start justify-between gap-4">
+                <h2 id="dlgJudul" class="font-display text-xl font-bold">Tambah data</h2>
+                <button type="button" class="tombol" data-tutup aria-label="Tutup form">Tutup</button>
+            </div>
+            <p id="formError" class="galat" role="alert" hidden></p>
+            <div id="formKolom"></div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button type="button" class="tombol" data-tutup>Batal</button>
+                <button type="submit" id="btnSimpan" class="tombol tombol-utama">Simpan</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="dlgHapus" class="dlg dlg-kecil" aria-labelledby="hapusJudul">
+        <h2 id="hapusJudul" class="font-display text-xl font-bold">Hapus data?</h2>
+        <p class="mt-2 text-sm text-muted"><strong id="hapusNama"></strong> akan dihapus permanen dari database dan tidak bisa dikembalikan.</p>
+        <div class="mt-6 flex justify-end gap-2">
+            <button type="button" class="tombol" data-tutup>Batal</button>
+            <button type="button" id="btnHapusYa" class="tombol tombol-bahaya">Hapus</button>
+        </div>
+    </dialog>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script src="{% static 'dashboard_analisis/js/bali.js' %}"></script>
+<script src="{% static 'dashboard_analisis/js/bali_crud.js' %}"></script>
 {% endblock %}

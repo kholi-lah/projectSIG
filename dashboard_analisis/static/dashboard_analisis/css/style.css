@@ -112,3 +112,45 @@ body { --accent: var(--c1); }
 @media (prefers-reduced-motion: reduce) {
     * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* CRUD: tombol utama/bahaya, form dialog, notifikasi */
+.tombol-utama { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tombol-utama:hover { color: #fff; filter: brightness(1.1); }
+.tombol-bahaya { background: #B3261E; border-color: #B3261E; color: #fff; }
+.tombol-bahaya:hover { color: #fff; border-color: #B3261E; filter: brightness(1.1); }
+.tombol:disabled { opacity: .55; cursor: not-allowed; }
+.tombol-kecil { padding: .2rem .55rem; font-size: .8rem; }
+.aksi-sel { display: flex; gap: .4rem; }
+
+.dlg {
+    width: min(46rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem);
+    padding: 1.4rem 1.5rem; border: 0; border-radius: .9rem; overflow: auto;
+    box-shadow: 0 30px 80px -20px rgba(13, 43, 51, .5);
+}
+.dlg::backdrop { background: rgba(13, 43, 51, .45); }
+.dlg-kecil { width: min(26rem, calc(100vw - 1.5rem)); }
+.galat { margin-top: .75rem; padding: .6rem .8rem; border-radius: .5rem;
+         background: #FCE8E6; color: #8C1D18; font-size: .875rem; }
+.galat[hidden] { display: none; }
+.galat-kolom { min-height: 0; margin-top: .25rem; font-size: .78rem; color: #B3261E; }
+.galat-kolom:empty { display: none; }
+.field.is-error { border-color: #B3261E; }
+
+.toast {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%);
+    z-index: 3000; max-width: calc(100vw - 2rem);
+    padding: .7rem 1.1rem; border-radius: .6rem;
+    background: #0D2B33; color: #fff; font-size: .9rem;
+    box-shadow: 0 12px 30px -10px rgba(13, 43, 51, .6);
+}
+.toast[hidden] { display: none; }
+.toast.is-error { background: #8C1D18; }
+.mode-pilih .leaflet-container, body.mode-pilih #map { cursor: crosshair; }
+.banner-pilih {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 1200; padding: .55rem 1rem; border-radius: .6rem;
+    background: #0D2B33; color: #fff; font-size: .9rem;
+    display: flex; gap: .8rem; align-items: center;
+}
+.banner-pilih[hidden] { display: none; }
+.banner-pilih button { text-decoration: underline; }
